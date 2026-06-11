@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动享圈 - 校园闲置运动装备共享平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#FF6B35',
+                        secondary: '#004E89',
+                        light: '#F4F4F9',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; }
+        .hero-bg {
+            background: linear-gradient(135deg, #FF6B35 0%, #004E89 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='rgba(255,255,255,0.06)'%3E%3Ccircle cx='100' cy='60' r='30'/%3E%3Crect x='85' y='90' width='30' height='50' rx='5'/%3E%3Crect x='75' y='100' width='10' height='40' rx='3' transform='rotate(-20 80 120)'/%3E%3Crect x='115' y='100' width='10' height='40' rx='3' transform='rotate(20 120 120)'/%3E%3Crect x='88' y='140' width='10' height='40' rx='3' transform='rotate(-10 93 160)'/%3E%3Crect x='102' y='140' width='10' height='40' rx='3' transform='rotate(10 107 160)'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='rgba(255,255,255,0.04)'%3E%3Ccircle cx='50' cy='50' r='40'/%3E%3Cpath d='M50 10 Q60 30 50 50 Q40 30 50 10' fill='rgba(255,255,255,0.06)'/%3E%3Cpath d='M50 50 Q70 40 90 50 Q70 60 50 50' fill='rgba(255,255,255,0.06)'/%3E%3Cpath d='M50 50 Q60 70 50 90 Q40 70 50 50' fill='rgba(255,255,255,0.06)'/%3E%3Cpath d='M50 50 Q30 40 10 50 Q30 60 50 50' fill='rgba(255,255,255,0.06)'/%3E%3C/svg%3E");
+            background-size: 200px, 150px;
+            background-position: 20% 30%, 70% 60%;
+            background-repeat: no-repeat;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .card-hover:hover .rent-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .rent-btn {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+        }
+        .tab-active {
+            border-bottom: 3px solid #FF6B35;
+            color: #FF6B35;
+            font-weight: 600;
+        }
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        .mobile-menu.open {
+            max-height: 400px;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2">
+                    <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+                        <i class="fas fa-bolt text-white text-lg"></i>
+                    </div>
+                    <span class="text-xl font-bold text-secondary">动享圈</span>
+                </a>
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-gray-600 hover:text-primary transition-colors font-medium">首页</a>
+                    <a href="#rent" class="text-gray-600 hover:text-primary transition-colors font-medium">租借大厅</a>
+                    <a href="#publish" class="text-gray-600 hover:text-primary transition-colors font-medium">闲置上架</a>
+                    <a href="#rules" class="text-gray-600 hover:text-primary transition-colors font-medium">规则中心</a>
+                    <a href="#about" class="text-gray-600 hover:text-primary transition-colors font-medium">关于我们</a>
+                    <button class="bg-primary hover:bg-orange-600 text-white px-5 py-2 rounded-full font-medium transition-colors">
+                        登录 / 注册
+                    </button>
+                </div>
+                <!-- 汉堡菜单按钮 -->
+                <button id="menuBtn" class="md:hidden text-gray-600 text-xl p-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <!-- 移动端菜单 -->
+            <div id="mobileMenu" class="mobile-menu md:hidden">
+                <div class="py-3 space-y-1 border-t">
+                    <a href="#home" class="block px-3 py-2.5 text-gray-600 hover:text-primary hover:bg-orange-50 rounded-lg transition-colors">首页</a>
+                    <a href="#rent" class="block px-3 py-2.5 text-gray-600 hover:text-primary hover:bg-orange-50 rounded-lg transition-colors">租借大厅</a>
+                    <a href="#publish" class="block px-3 py-2.5 text-gray-600 hover:text-primary hover:bg-orange-50 rounded-lg transition-colors">闲置上架</a>
+                    <a href="#rules" class="block px-3 py-2.5 text-gray-600 hover:text-primary hover:bg-orange-50 rounded-lg transition-colors">规则中心</a>
+                    <a href="#about" class="block px-3 py-2.5 text-gray-600 hover:text-primary hover:bg-orange-50 rounded-lg transition-colors">关于我们</a>
+                    <button class="w-full bg-primary text-white px-5 py-2.5 rounded-full font-medium mt-2">登录 / 注册</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10 w-full">
+            <div class="text-center max-w-3xl mx-auto">
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
+                    让校园运动装备<span class="text-yellow-300">"活"</span>起来！
+                </h1>
+                <p class="text-lg sm:text-xl text-white/90 mb-10 leading-relaxed">
+                    低价租借，轻松互换，闲置变现——专为大学生打造的轻运动共享社区
+                </p>
+                <!-- 搜索框 -->
+                <div class="max-w-xl mx-auto mb-8">
+                    <div class="flex bg-white rounded-full shadow-lg overflow-hidden">
+                        <div class="flex items-center pl-5 text-gray-400">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <input type="text" placeholder="搜索装备，如：羽毛球拍、露营帐篷、滑雪板..."
+                            class="flex-1 px-4 py-4 text-gray-700 outline-none text-base">
+                        <button class="bg-primary hover:bg-orange-600 text-white px-8 py-4 font-medium transition-colors">
+                            搜索
+                        </button>
+                    </div>
+                </div>
+                <!-- CTA按钮 -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#rent" class="bg-white text-primary hover:bg-gray-100 px-8 py-4 rounded-full font-bold text-lg transition-colors shadow-lg inline-flex items-center justify-center gap-2">
+                        <i class="fas fa-hand-holding"></i> 我要租装备
+                    </a>
+                    <a href="#publish" class="border-2 border-white text-white hover:bg-white/10 px-8 py-4 rounded-full font-bold text-lg transition-colors inline-flex items-center justify-center gap-2">
+                        <i class="fas fa-plus-circle"></i> 我要赚租金
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 痛点与解决方案 -->
+    <section class="py-20 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl sm:text-4xl font-bold text-secondary mb-4">我们懂你的困扰</h2>
+                <p class="text-gray-500 text-lg">动享圈，一站式解决校园运动装备难题</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- 痛点1 -->
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-20 h-20 bg-red-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-tag text-red-400 text-3xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">买装备贵，用得少</h3>
+                    <p class="text-gray-400 mb-4 text-sm">一副滑雪板上千块，一年就用两次</p>
+                    <div class="w-12 h-0.5 bg-primary mx-auto mb-4"></div>
+                    <div class="bg-green-50 rounded-xl p-4">
+                        <i class="fas fa-check-circle text-green-500 mb-2 text-xl"></i>
+                        <p class="text-green-700 font-semibold">按次租借，日均低至1元</p>
+                    </div>
+                </div>
+                <!-- 痛点2 -->
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-20 h-20 bg-yellow-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-box-open text-yellow-500 text-3xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">闲置吃灰，占地方</h3>
+                    <p class="text-gray-400 mb-4 text-sm">宿舍就那么大，装备堆成山</p>
+                    <div class="w-12 h-0.5 bg-primary mx-auto mb-4"></div>
+                    <div class="bg-green-50 rounded-xl p-4">
+                        <i class="fas fa-check-circle text-green-500 mb-2 text-xl"></i>
+                        <p class="text-green-700 font-semibold">一键上架，闲置变现赚零花</p>
+                    </div>
+                </div>
+                <!-- 痛点3 -->
+                <div class="bg-white rounded-2xl p-8 text-center card-hover shadow-sm">
+                    <div class="w-20 h-20 bg-purple-50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-map-marked-alt text-purple-400 text-3xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">校外租麻烦，价格坑</h3>
+                    <p class="text-gray-400 mb-4 text-sm">跑老远去取，押金还巨高</p>
+                    <div class="w-12 h-0.5 bg-primary mx-auto mb-4"></div>
+                    <div class="bg-green-50 rounded-xl p-4">
+                        <i class="fas fa-check-circle text-green-500 mb-2 text-xl"></i>
+                        <p class="text-green-700 font-semibold">校内交易，下楼即取，无押金信任租</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心功能展示 -->
+    <section id="rent" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-bold text-secondary mb-4">三大核心功能</h2>
+                <p class="text-gray-500 text-lg">租借 · 互换 · 转卖，总有一种适合你</p>
+            </div>
+            <!-- Tab切换 -->
+            <div class="flex justify-center gap-8 mb-12 border-b">
+                <button class="tab-btn tab-active pb-4 px-2 text-lg" data-tab="rent-tab">
+                    <i class="fas fa-hand-holding mr-2"></i>租借
+                </button>
+                <button class="tab-btn pb-4 px-2 text-lg text-gray-400 hover:text-gray-600 transition-colors" data-tab="swap-tab">
+                    <i class="fas fa-exchange-alt mr-2"></i>互换
+                </button>
+                <button class="tab-btn pb-4 px-2 text-lg text-gray-400 hover:text-gray-600 transition-colors" data-tab="sell-tab">
+                    <i class="fas fa-shopping-bag mr-2"></i>转卖
+                </button>
+            </div>
+
+            <!-- 租借 Tab -->
+            <div id="rent-tab" class="tab-content">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 装备卡片1 -->
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-orange-50 h-48 flex items-center justify-center relative">
+                            <i class="fas fa-basketball-ball text-primary text-6xl float-anim"></i>
+                            <span class="absolute top-3 left-3 bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium">可借</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">斯伯丁篮球</h4>
+                            <p class="text-gray-400 text-sm mb-3">7号标准比赛用球</p>
+                            <div class="flex items-end gap-2 mb-3">
+                                <span class="text-primary font-bold text-2xl">¥3</span>
+                                <span class="text-gray-400 text-sm">/天</span>
+                                <span class="text-gray-300 text-sm line-through ml-auto">原价 ¥189</span>
+                            </div>
+                            <button class="rent-btn w-full bg-primary text-white py-2.5 rounded-xl font-medium hover:bg-orange-600 transition-colors">
+                                立即租借
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 装备卡片2 -->
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-blue-50 h-48 flex items-center justify-center relative">
+                            <i class="fas fa-campground text-secondary text-6xl float-anim" style="animation-delay: 0.5s;"></i>
+                            <span class="absolute top-3 left-3 bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium">可借</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">迪卡侬帐篷</h4>
+                            <p class="text-gray-400 text-sm mb-3">双人户外露营帐</p>
+                            <div class="flex items-end gap-2 mb-3">
+                                <span class="text-primary font-bold text-2xl">¥8</span>
+                                <span class="text-gray-400 text-sm">/天</span>
+                                <span class="text-gray-300 text-sm line-through ml-auto">原价 ¥399</span>
+                            </div>
+                            <button class="rent-btn w-full bg-primary text-white py-2.5 rounded-xl font-medium hover:bg-orange-600 transition-colors">
+                                立即租借
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 装备卡片3 -->
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-green-50 h-48 flex items-center justify-center relative">
+                            <i class="fas fa-table-tennis text-green-500 text-6xl float-anim" style="animation-delay: 1s;"></i>
+                            <span class="absolute top-3 left-3 bg-red-400 text-white text-xs px-3 py-1 rounded-full font-medium">已借出</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">蝴蝶乒乓球拍</h4>
+                            <p class="text-gray-400 text-sm mb-3">专业级横拍双面反胶</p>
+                            <div class="flex items-end gap-2 mb-3">
+                                <span class="text-primary font-bold text-2xl">¥5</span>
+                                <span class="text-gray-400 text-sm">/天</span>
+                                <span class="text-gray-300 text-sm line-through ml-auto">原价 ¥320</span>
+                            </div>
+                            <button class="rent-btn w-full bg-gray-300 text-white py-2.5 rounded-xl font-medium cursor-not-allowed">
+                                已借出
+                            </button>
+                        </div>
+                    </div>
+                    <!-- 装备卡片4 -->
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-purple-50 h-48 flex items-center justify-center relative">
+                            <i class="fas fa-skiing text-purple-400 text-6xl float-anim" style="animation-delay: 1.5s;"></i>
+                            <span class="absolute top-3 left-3 bg-green-500 text-white text-xs px-3 py-1 rounded-full font-medium">可借</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">滑雪双板套装</h4>
+                            <p class="text-gray-400 text-sm mb-3">含雪鞋雪杖，170cm</p>
+                            <div class="flex items-end gap-2 mb-3">
+                                <span class="text-primary font-bold text-2xl">¥25</span>
+                                <span class="text-gray-400 text-sm">/天</span>
+                                <span class="text-gray-300 text-sm line-through ml-auto">原价 ¥1,280</span>
+                            </div>
+                            <button class="rent-btn w-full bg-primary text-white py-2.5 rounded-xl font-medium hover:bg-orange-600 transition-colors">
+                                立即租借
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互换 Tab -->
+            <div id="swap-tab" class="tab-content hidden">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-br from-orange-50 to-blue-50 border border-gray-100 rounded-2xl p-6 card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-table-tennis text-primary text-xl"></i>
+                            </div>
+                            <i class="fas fa-exchange-alt text-gray-300 text-lg"></i>
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-guitar text-secondary text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-1">网球拍 ↔ 吉他</h4>
+                        <p class="text-gray-500 text-sm mb-3">用我的网球拍换你的吉他体验1周</p>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-primary/10 text-primary text-xs px-3 py-1 rounded-full">运动</span>
+                            <span class="bg-secondary/10 text-secondary text-xs px-3 py-1 rounded-full">音乐</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-50 to-yellow-50 border border-gray-100 rounded-2xl p-6 card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-bicycle text-green-500 text-xl"></i>
+                            </div>
+                            <i class="fas fa-exchange-alt text-gray-300 text-lg"></i>
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-camera text-yellow-600 text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-1">公路车 ↔ 微单相机</h4>
+                        <p class="text-gray-500 text-sm mb-3">周末骑行换3天摄影体验</p>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-green-100 text-green-600 text-xs px-3 py-1 rounded-full">骑行</span>
+                            <span class="bg-yellow-100 text-yellow-700 text-xs px-3 py-1 rounded-full">摄影</span>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 border border-gray-100 rounded-2xl p-6 card-hover">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-dumbbell text-purple-500 text-xl"></i>
+                            </div>
+                            <i class="fas fa-exchange-alt text-gray-300 text-lg"></i>
+                            <div class="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                                <i class="fas fa-book text-pink-500 text-xl"></i>
+                            </div>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-1">哑铃套装 ↔ 考研资料</h4>
+                        <p class="text-gray-500 text-sm mb-3">健身装备换全套考研复习书</p>
+                        <div class="flex items-center gap-2">
+                            <span class="bg-purple-100 text-purple-600 text-xs px-3 py-1 rounded-full">健身</span>
+                            <span class="bg-pink-100 text-pink-600 text-xs px-3 py-1 rounded-full">学习</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 转卖 Tab -->
+            <div id="sell-tab" class="tab-content hidden">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-orange-50 h-44 flex items-center justify-center relative">
+                            <i class="fas fa-shuttlecock text-orange-400 text-5xl"></i>
+                            <span class="absolute top-3 right-3 bg-primary text-white text-xs px-3 py-1 rounded-full font-bold">9成新</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">尤尼克斯羽毛球拍</h4>
+                            <p class="text-gray-400 text-sm mb-3">ARC-5I，4U重量</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-primary font-bold text-xl">¥180</span>
+                                <span class="text-gray-300 text-sm line-through">原价 ¥680</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-blue-50 h-44 flex items-center justify-center relative">
+                            <i class="fas fa-running text-blue-400 text-5xl"></i>
+                            <span class="absolute top-3 right-3 bg-primary text-white text-xs px-3 py-1 rounded-full font-bold">8成新</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">Nike跑鞋</h4>
+                            <p class="text-gray-400 text-sm mb-3">Pegasus 40，42码</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-primary font-bold text-xl">¥260</span>
+                                <span class="text-gray-300 text-sm line-through">原价 ¥899</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-green-50 h-44 flex items-center justify-center relative">
+                            <i class="fas fa-futbol text-green-500 text-5xl"></i>
+                            <span class="absolute top-3 right-3 bg-primary text-white text-xs px-3 py-1 rounded-full font-bold">95新</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">阿迪达斯足球</h4>
+                            <p class="text-gray-400 text-sm mb-3">世界杯同款5号球</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-primary font-bold text-xl">¥120</span>
+                                <span class="text-gray-300 text-sm line-through">原价 ¥399</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden card-hover shadow-sm">
+                        <div class="bg-purple-50 h-44 flex items-center justify-center relative">
+                            <i class="fas fa-swimmer text-purple-400 text-5xl"></i>
+                            <span class="absolute top-3 right-3 bg-primary text-white text-xs px-3 py-1 rounded-full font-bold">9成新</span>
+                        </div>
+                        <div class="p-5">
+                            <h4 class="font-bold text-gray-800 mb-1">速比涛泳镜套装</h4>
+                            <p class="text-gray-400 text-sm mb-3">含泳帽耳塞鼻夹</p>
+                            <div class="flex items-center justify-between">
+                                <span class="text-primary font-bold text-xl">¥45</span>
+                                <span class="text-gray-300 text-sm line-through">原价 ¥159</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 信任与规则保障 -->
+    <section id="rules" class="py-20 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl sm:text-4xl font-bold text-secondary mb-4">放心租，安心享</h2>
+                <p class="text-gray-500 text-lg">完善的规则保障，让你没有后顾之忧</p>
+            </div>
+            <!-- 步骤图 -->
+            <div class="grid md:grid-cols-3 gap-8 mb-16">
+                <div class="bg-white rounded-2xl p-8 text-center shadow-sm relative">
+                    <div class="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold">1</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">身份认证</h3>
+                    <p class="text-gray-500 leading-relaxed">校园学号 / 一卡通实名绑定，确保每位用户都是真实的在校大学生</p>
+                    <div class="mt-4 flex justify-center gap-2">
+                        <i class="fas fa-id-card text-primary text-2xl"></i>
+                        <i class="fas fa-university text-secondary text-2xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-8 text-center shadow-sm relative">
+                    <div class="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold">2</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">免押金租借</h3>
+                    <p class="text-gray-500 leading-relaxed">接入校园信用分 / 芝麻信用，信用额度内免押金，降低使用门槛</p>
+                    <div class="mt-4 flex justify-center gap-2">
+                        <i class="fas fa-shield-alt text-green-500 text-2xl"></i>
+                        <i class="fas fa-star text-yellow-500 text-2xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-8 text-center shadow-sm relative">
+                    <div class="w-16 h-16 bg-primary text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl font-bold">3</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">损坏赔付</h3>
+                    <p class="text-gray-500 leading-relaxed">分级赔付规则，公平合理，恶意损坏全额赔偿并封号处理</p>
+                    <div class="mt-4 flex justify-center gap-2">
+                        <i class="fas fa-gavel text-red-400 text-2xl"></i>
+                        <i class="fas fa-balance-scale text-secondary text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+            <!-- 赔付规则详情 -->
+            <div class="bg-white rounded-2xl p-8 shadow-sm max-w-3xl mx-auto">
+                <h3 class="text-xl font-bold text-secondary mb-6 text-center">
+                    <i class="fas fa-file-contract mr-2"></i>损坏赔付规则详情
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 p-4 bg-green-50 rounded-xl">
+                        <div class="w-10 h-10 bg-green-500 text-white rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-smile"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">轻微磨损</h4>
+                            <p class="text-gray-500 text-sm">正常使用痕迹，<strong class="text-green-600">免赔</strong></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-yellow-50 rounded-xl">
+                        <div class="w-10 h-10 bg-yellow-500 text-white rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-meh"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">影响使用</h4>
+                            <p class="text-gray-500 text-sm">按折旧比例赔付，<strong class="text-yellow-600">最高不超过原价50%</strong></p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-4 bg-red-50 rounded-xl">
+                        <div class="w-10 h-10 bg-red-500 text-white rounded-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fas fa-angry"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">恶意损坏</h4>
+                            <p class="text-gray-500 text-sm"><strong class="text-red-600">全额赔偿 + 永久封号</strong></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-6">
+                    <button class="bg-secondary hover:bg-blue-900 text-white px-6 py-3 rounded-full font-medium transition-colors inline-flex items-center gap-2">
+                        <i class="fas fa-headset"></i> 一键申请客服介入
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 招募闲置主 -->
+    <section id="publish" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-r from-primary to-secondary rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden">
+                <!-- 装饰 -->
+                <div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                <div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+
+                <div class="relative z-10">
+                    <div class="text-center mb-12">
+                        <span class="bg-white/20 text-white text-sm px-4 py-1.5 rounded-full mb-4 inline-block">共享主招募中</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold mb-4">你的球拍在床底？<br>让它帮你赚饭钱！</h2>
+                        <p class="text-white/80 text-lg">成为共享主，闲置装备轻松赚钱</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <!-- 收益计算器 -->
+                        <div class="bg-white/10 backdrop-blur-md rounded-2xl p-8">
+                            <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                                <i class="fas fa-calculator"></i> 收益计算器
+                            </h3>
+                            <div class="mb-6">
+                                <label class="text-white/80 text-sm mb-2 block">装备原价（元）</label>
+                                <input type="number" id="priceInput" value="300" min="1"
+                                    class="w-full px-4 py-3 rounded-xl bg-white/20 text-white placeholder-white/50 outline-none focus:ring-2 focus:ring-white/50 text-lg"
+                                    placeholder="请输入装备原价">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-6">
+                                <div class="bg-white/10 rounded-xl p-4 text-center">
+                                    <p class="text-white/70 text-sm mb-1">预估日租金</p>
+                                    <p class="text-2xl font-bold" id="dailyRent">¥6</p>
+                                </div>
+                                <div class="bg-white/10 rounded-xl p-4 text-center">
+                                    <p class="text-white/70 text-sm mb-1">预估月收益</p>
+                                    <p class="text-2xl font-bold text-yellow-300" id="monthlyIncome">¥48</p>
+                                </div>
+                            </div>
+                            <p class="text-white/50 text-xs text-center">* 日租金 = 原价 × 2%，月收益 = 日租金 × 预估出租8天</p>
+                        </div>
+
+                        <!-- 平台福利 -->
+                        <div class="space-y-6">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-broom text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1">免费清洗消毒</h4>
+                                    <p class="text-white/70 text-sm">新用户上架首单，平台赠送专业清洗消毒服务</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-gift text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1">新用户补贴</h4>
+                                    <p class="text-white/70 text-sm">首次上架成功即送10元平台优惠券</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-chart-line text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold mb-1">流量扶持</h4>
+                                    <p class="text-white/70 text-sm">新上架装备获得首页推荐曝光7天</p>
+                                </div>
+                            </div>
+                            <button class="w-full bg-white text-primary hover:bg-gray-100 py-4 rounded-xl font-bold text-lg transition-colors mt-4">
+                                <i class="fas fa-plus-circle mr-2"></i> 立即上架装备
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-bold text-secondary mb-4">关于动享圈</h2>
+                <p class="text-gray-500 text-lg max-w-2xl mx-auto">我们是一群热爱运动的大学生，致力于让校园运动装备流动起来，降低运动门槛，践行绿色共享理念。</p>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-primary mb-2">2000+</div>
+                    <p class="text-gray-500">注册用户</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-primary mb-2">500+</div>
+                    <p class="text-gray-500">在架装备</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-primary mb-2">15+</div>
+                    <p class="text-gray-500">覆盖高校</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 text-center shadow-sm">
+                    <div class="text-3xl font-bold text-primary mb-2">98%</div>
+                    <p class="text-gray-500">好评率</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                <!-- Logo与简介 -->
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-bolt text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold">动享圈</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">校园闲置运动装备共享平台，让运动装备"活"起来。</p>
+                </div>
+                <!-- 快捷链接 -->
+                <div>
+                    <h4 class="font-bold mb-4">快捷链接</h4>
+                    <ul class="space-y-2.5 text-gray-400 text-sm">
+                        <li><a href="#rent" class="hover:text-primary transition-colors">租借大厅</a></li>
+                        <li><a href="#publish" class="hover:text-primary transition-colors">闲置上架</a></li>
+                        <li><a href="#rules" class="hover:text-primary transition-colors">规则中心</a></li>
+                        <li><a href="#about" class="hover:text-primary transition-colors">关于我们</a></li>
+                    </ul>
+                </div>
+                <!-- 联系方式 -->
+                <div>
+                    <h4 class="font-bold mb-4">联系我们</h4>
+                    <ul class="space-y-2.5 text-gray-400 text-sm">
+                        <li><i class="fas fa-envelope mr-2 text-primary"></i>contact@dongxiangquan.com</li>
+                        <li><i class="fas fa-phone mr-2 text-primary"></i>400-888-0000</li>
+                        <li><i class="fas fa-map-marker-alt mr-2 text-primary"></i>青岛工程职业学院</li>
+                    </ul>
+                </div>
+                <!-- 社群 -->
+                <div>
+                    <h4 class="font-bold mb-4">加入社群</h4>
+                    <p class="text-gray-400 text-sm mb-4">扫码加入微信交流群，获取最新装备信息</p>
+                    <div class="w-28 h-28 bg-gray-800 rounded-xl flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-qrcode text-gray-500 text-4xl mb-1"></i>
+                            <p class="text-gray-500 text-xs">微信群二维码</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- 底部 -->
+            <div class="border-t border-gray-800 mt-12 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">© 2026 动享圈 All Rights Reserved.</p>
+                <div class="flex gap-6 text-sm text-gray-500">
+                    <a href="#" class="hover:text-primary transition-colors">用户协议</a>
+                    <a href="#" class="hover:text-primary transition-colors">隐私政策</a>
+                    <a href="#" class="hover:text-primary transition-colors">帮助中心</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 汉堡菜单
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('open');
+            const icon = menuBtn.querySelector('i');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        });
+        // 点击菜单项后关闭
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('open');
+                const icon = menuBtn.querySelector('i');
+                icon.classList.add('fa-bars');
+                icon.classList.remove('fa-times');
+            });
+        });
+
+        // Tab切换
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('text-gray-400');
+                });
+                btn.classList.add('tab-active');
+                btn.classList.remove('text-gray-400');
+                tabContents.forEach(c => c.classList.add('hidden'));
+                document.getElementById(btn.dataset.tab).classList.remove('hidden');
+            });
+        });
+
+        // 收益计算器
+        const priceInput = document.getElementById('priceInput');
+        const dailyRentEl = document.getElementById('dailyRent');
+        const monthlyIncomeEl = document.getElementById('monthlyIncome');
+
+        function calcIncome() {
+            const price = parseFloat(priceInput.value) || 0;
+            const daily = Math.ceil(price * 0.02);
+            const monthly = daily * 8;
+            dailyRentEl.textContent = '¥' + daily;
+            monthlyIncomeEl.textContent = '¥' + monthly;
+        }
+        priceInput.addEventListener('input', calcIncome);
+        calcIncome();
+
+        // 导航栏滚动效果
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('shadow-md');
+            } else {
+                nav.classList.remove('shadow-md');
+            }
+        });
+    </script>
+</body>
+</html>
